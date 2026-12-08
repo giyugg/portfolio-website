@@ -1,10 +1,13 @@
 // @ts-check
-import { defineConfig } from "astro/config";
+import { defineConfig, fontProviders } from "astro/config";
 import tailwindcss from "@tailwindcss/vite";
-import { fontProviders } from "astro/config";
+import vercel from "@astrojs/vercel";
+import react from "@astrojs/react";
 
 // https://astro.build/config
 export default defineConfig({
+  adapter: vercel(),
+  integrations: [react()],
   fonts: [
     {
       provider: fontProviders.fontsource(),

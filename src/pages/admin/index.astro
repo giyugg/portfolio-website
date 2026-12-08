@@ -1,0 +1,22 @@
+---
+import Layout from "@layouts/Layout.astro";
+import AdminDashboard from "@components/admin/AdminDashboard";
+import { getAllPostsAdmin, getPeopleLeaderboard } from "@lib/blog-queries";
+
+export const prerender = false;
+
+const admin = Astro.locals.admin!;
+const [posts, people] = await Promise.all([getAllPostsAdmin(), getPeopleLeaderboard(false)]);
+---
+
+<Layout title="Admin" wide>
+  <section class="py-10 sm:py-12">
+    <AdminDashboard
+      client:load
+      initialPosts={posts}
+      initialPeople={people}
+      adminEmail={admin.email}
+      devBypass={admin.devBypass}
+    />
+  </section>
+</Layout>

@@ -1,0 +1,21 @@
+---
+import Layout from "@layouts/Layout.astro";
+import PostEditor from "@components/admin/PostEditor";
+import { getPeopleLeaderboard } from "@lib/blog-queries";
+
+export const prerender = false;
+
+const people = await getPeopleLeaderboard(false);
+---
+
+<Layout title="New Event Post — Admin" wide>
+  <section class="py-10 sm:py-12">
+    <a
+      href="/admin"
+      class="mb-6 inline-flex items-center gap-1.5 text-xs font-medium text-neutral transition hover:text-white"
+    >
+      &larr; Back to Admin Dashboard
+    </a>
+    <PostEditor client:load initialPeople={people} />
+  </section>
+</Layout>

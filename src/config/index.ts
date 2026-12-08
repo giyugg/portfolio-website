@@ -8,10 +8,11 @@ export const SITE_CONFIG: SiteConfig = {
   lang: "en",
   siteLogo: "/acuna-kyle.png",
   navLinks: [
-    { text: "Leadership", href: "#leadership" },
-    { text: "Work", href: "#work-experience" },
-    { text: "Projects", href: "#projects" },
-    { text: "About", href: "#about" },
+    { text: "Leadership", href: "/#leadership" },
+    { text: "Work", href: "/#work-experience" },
+    { text: "Projects", href: "/#projects" },
+    { text: "About", href: "/#about" },
+    { text: "Blog", href: "/blog" },
   ],
   socialLinks: [
     { text: "Facebook", href: "https://www.facebook.com/giyu.gg/" },

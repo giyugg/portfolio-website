@@ -4,10 +4,13 @@
   "exclude": ["dist"],
   "compilerOptions": {
     "baseUrl": ".",
+    "jsx": "react-jsx",
+    "jsxImportSource": "react",
     "paths": {
       "@components/*": ["src/components/*"],
       "@layouts/*": ["src/layouts/*"],
       "@icons/*": ["src/icons/*"],
+      "@lib/*": ["src/lib/*"],
       "@types": ["src/types/index.ts"],
       "@config": ["src/config/index.ts"]
     }

@@ -1,0 +1,29 @@
+---
+import Layout from "@layouts/Layout.astro";
+import PostEditor from "@components/admin/PostEditor";
+import { getPeopleLeaderboard, getPostByIdAdmin } from "@lib/blog-queries";
+
+export const prerender = false;
+
+const id = Astro.params.id?.trim();
+if (!id) {
+  return Astro.redirect("/admin");
+}
+
+const [post, people] = await Promise.all([getPostByIdAdmin(id), getPeopleLeaderboard(false)]);
+if (!post) {
+  return Astro.redirect("/admin");
+}
+---
+
+<Layout title={`Edit: ${post.title} — Admin`} wide>
+  <section class="py-10 sm:py-12">
+    <a
+      href="/admin"
+      class="mb-6 inline-flex items-center gap-1.5 text-xs font-medium text-neutral transition hover:text-white"
+    >
+      &larr; Back to Admin Dashboard
+    </a>
+    <PostEditor client:load initialPost={post} initialPeople={people} />
+  </section>
+</Layout>

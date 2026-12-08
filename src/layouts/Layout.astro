@@ -1,13 +1,20 @@
 ---
+import "../styles/global.css";
 import Header from "@components/Header.astro";
 import { Font } from "astro:assets";
 import { SITE_CONFIG } from "@config";
 import Footer from "@components/Footer.astro";
 import Analytics from "@vercel/analytics/astro";
 
+interface Props {
+  title?: string;
+  description?: string;
+  wide?: boolean;
+}
+
 const {
-  title,
-  description,
+  title: defaultTitle,
+  description: defaultDescription,
   siteLogo,
   navLinks,
   lang,
@@ -17,6 +24,10 @@ const {
   canonicalURL = new URL(Astro.url.pathname, Astro.site).href,
 } = SITE_CONFIG;
 
+const pageTitle = Astro.props.title ? `${Astro.props.title} | ${defaultTitle}` : defaultTitle;
+const pageDescription = Astro.props.description ?? defaultDescription;
+const mainWidthClass = Astro.props.wide ? "max-w-5xl" : "max-w-3xl";
+
 const ogImgUrl = canonicalURL + socialImage;
 ---
 
@@ -24,32 +35,32 @@ const ogImgUrl = canonicalURL + socialImage;
 <html lang={lang} class="scroll-pt-16 scroll-smooth">
   <head>
     <meta charset="UTF-8" />
-    <meta name="description" content={description} />
+    <meta name="description" content={pageDescription} />
     <meta name="author" content={author} />
     <meta name="viewport" content="width=device-width" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="generator" content={Astro.generator} />
-    <title>{title}</title>
+    <title>{pageTitle}</title>
 
     <Font cssVariable="--font-gabarito" preload />
     <Font cssVariable="--font-be-vietnam-pro" preload />
 
-    <meta property="og:title" content={title} />
-    <meta property="og:description" content={description} />
+    <meta property="og:title" content={pageTitle} />
+    <meta property="og:description" content={pageDescription} />
     <meta property="og:url" content={canonicalURL} />
     <meta property="og:image" content={ogImgUrl} />
 
     <meta property="twitter:card" content="summary_large_image" />
     <meta property="twitter:url" content={canonicalURL} />
-    <meta property="twitter:title" content={title} />
-    <meta property="twitter:description" content={description} />
+    <meta property="twitter:title" content={pageTitle} />
+    <meta property="twitter:description" content={pageDescription} />
     <meta property="twitter:image" content={ogImgUrl} />
 
     <Analytics />
   </head>
   <body class="bg-black font-sans">
     <Header siteLogo={siteLogo} navLinks={navLinks} />
-    <main class="mx-auto max-w-3xl px-5">
+    <main class={`mx-auto ${mainWidthClass} px-5`}>
       <slot />
     </main>
     <Footer author={author} socialLinks={socialLinks} />

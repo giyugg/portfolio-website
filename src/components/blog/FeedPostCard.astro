@@ -1,0 +1,254 @@
+---
+import { SITE_CONFIG } from "@config";
+import type { PostSummary } from "@lib/blog-queries";
+
+interface Props {
+  post: PostSummary;
+  activePersonSlug?: string;
+}
+
+const { post, activePersonSlug } = Astro.props;
+
+function formatEventDate(dateStr: string): string {
+  const parsed = new Date(`${dateStr}T00:00:00`);
+  if (Number.isNaN(parsed.getTime())) return dateStr;
+  return parsed.toLocaleDateString("en-US", {
+    month: "short",
+    day: "numeric",
+    year: "numeric",
+  });
+}
+
+const previewItems = post.highlights.slice(0, 5);
+const remainingCount = Math.max(0, post.total_media_count - previewItems.length);
+
+const mediaSummaryParts: string[] = [];
+if (post.photo_count > 0) {
+  mediaSummaryParts.push(`${post.photo_count} ${post.photo_count === 1 ? "photo" : "photos"}`);
+}
+if (post.video_count > 0) {
+  mediaSummaryParts.push(`${post.video_count} ${post.video_count === 1 ? "video" : "videos"}`);
+}
+const mediaSummary = mediaSummaryParts.join(" · ");
+---
+
+<article
+  class="overflow-hidden rounded-2xl border border-neutral/20 bg-slate-900/50 transition-colors hover:border-neutral/35"
+>
+  <!-- IG/FB Post Header -->
+  <div class="flex items-start justify-between gap-3 px-4 pt-4 pb-3 sm:px-5">
+    <div class="flex items-center gap-3">
+      <img
+        src={SITE_CONFIG.siteLogo}
+        alt={SITE_CONFIG.author}
+        width="40"
+        height="40"
+        class="h-10 w-10 rounded-full border border-neutral/25 object-cover"
+      />
+      <div>
+        <div class="flex flex-wrap items-center gap-x-2 gap-y-0.5">
+          <span class="text-sm font-semibold text-white">{SITE_CONFIG.author}</span>
+          {
+            post.people.length > 0 && (
+              <span class="text-xs text-neutral">
+                is with{" "}
+                <a
+                  href={`/blog?person=${encodeURIComponent(post.people[0].slug)}`}
+                  class="font-medium text-white hover:text-primary"
+                >
+                  {post.people[0].name}
+                </a>
+                {post.people.length === 2 && (
+                  <>
+                    {" "}and{" "}
+                    <a
+                      href={`/blog?person=${encodeURIComponent(post.people[1].slug)}`}
+                      class="font-medium text-white hover:text-primary"
+                    >
+                      {post.people[1].name}
+                    </a>
+                  </>
+                )}
+                {post.people.length > 2 && (
+                  <>
+                    {" "}and{" "}
+                    <span class="font-medium text-white">
+                      {post.people.length - 1} others
+                    </span>
+                  </>
+                )}
+              </span>
+            )
+          }
+        </div>
+        <div class="mt-0.5 flex flex-wrap items-center gap-x-2 text-xs text-neutral">
+          <time datetime={post.event_date}>{formatEventDate(post.event_date)}</time>
+          {
+            post.location && (
+              <>
+                <span>·</span>
+                <span>{post.location}</span>
+              </>
+            )
+          }
+        </div>
+      </div>
+    </div>
+
+    {
+      mediaSummary && (
+        <a
+          href={`/blog/${post.slug}`}
+          class="shrink-0 rounded-full border border-neutral/25 bg-black/60 px-2.5 py-1 text-xs font-medium text-neutral transition hover:border-primary/60 hover:text-white"
+        >
+          {mediaSummary}
+        </a>
+      )
+    }
+  </div>
+
+  <!-- Event Title & Caption -->
+  <div class="px-4 pb-3 sm:px-5">
+    <a href={`/blog/${post.slug}`} class="group block">
+      <h2 class="font-serif text-xl font-bold tracking-tight text-white transition group-hover:text-primary sm:text-2xl">
+        {post.title}
+      </h2>
+    </a>
+    {
+      post.caption && (
+        <p class="mt-1.5 whitespace-pre-line text-sm leading-relaxed text-neutral">
+          {post.caption}
+        </p>
+      )
+    }
+  </div>
+
+  <!-- Highlight Mosaic (1 to 5 items + "+N more" overlay) -->
+  {
+    previewItems.length > 0 && (
+      <a
+        href={`/blog/${post.slug}`}
+        class="group block bg-black/50"
+        aria-label={`Open full gallery for ${post.title}`}
+      >
+        {previewItems.length === 1 && (
+          <div class="relative max-h-[520px] w-full overflow-hidden">
+            <img
+              src={previewItems[0].url}
+              alt={post.title}
+              loading="lazy"
+              class="h-full max-h-[520px] w-full object-cover transition duration-300 group-hover:scale-[1.01]"
+            />
+            {previewItems[0].type === "video" && (
+              <span class="absolute top-3 right-3 rounded-full bg-black/75 px-2.5 py-1 text-xs font-medium text-white backdrop-blur">
+                Video
+              </span>
+            )}
+          </div>
+        )}
+
+        {previewItems.length === 2 && (
+          <div class="grid grid-cols-2 gap-1">
+            {previewItems.map((item) => (
+              <div class="relative aspect-square overflow-hidden">
+                <img
+                  src={item.thumb_url}
+                  alt={post.title}
+                  loading="lazy"
+                  class="h-full w-full object-cover transition duration-300 group-hover:scale-[1.02]"
+                />
+                {item.type === "video" && (
+                  <span class="absolute top-2 right-2 rounded-full bg-black/75 px-2 py-0.5 text-[11px] font-medium text-white">
+                    Video
+                  </span>
+                )}
+              </div>
+            ))}
+          </div>
+        )}
+
+        {previewItems.length >= 3 && (
+          <div class="grid grid-cols-2 gap-1 sm:grid-cols-6">
+            {previewItems.map((item, idx) => {
+              const isLast = idx === previewItems.length - 1;
+              const spanClass =
+                previewItems.length === 3
+                  ? idx === 0
+                    ? "col-span-2 sm:col-span-4 aspect-[16/10] sm:aspect-auto sm:row-span-2"
+                    : "sm:col-span-2 aspect-square"
+                  : previewItems.length === 4
+                    ? "sm:col-span-3 aspect-[4/3]"
+                    : idx < 2
+                      ? "sm:col-span-3 aspect-[4/3]"
+                      : "sm:col-span-2 aspect-square";
+
+              return (
+                <div class={`relative overflow-hidden bg-slate-950 ${spanClass}`}>
+                  <img
+                    src={idx < 2 ? item.url : item.thumb_url}
+                    alt={post.title}
+                    loading="lazy"
+                    class="h-full w-full object-cover transition duration-300 group-hover:scale-[1.02]"
+                  />
+                  {item.type === "video" && !(isLast && remainingCount > 0) && (
+                    <span class="absolute top-2 right-2 rounded-full bg-black/75 px-2 py-0.5 text-[11px] font-medium text-white">
+                      Video
+                    </span>
+                  )}
+                  {isLast && remainingCount > 0 && (
+                    <div class="absolute inset-0 flex flex-col items-center justify-center bg-black/65 text-white backdrop-blur-[2px] transition group-hover:bg-black/55">
+                      <span class="font-serif text-2xl font-bold sm:text-3xl">
+                        +{remainingCount}
+                      </span>
+                      <span class="text-xs font-medium text-white/85">more in gallery</span>
+                    </div>
+                  )}
+                </div>
+              );
+            })}
+          </div>
+        )}
+      </a>
+    )
+  }
+
+  <!-- Footer: Tagged People Pills (with Hangout Counts) + Open Gallery Link -->
+  <div
+    class="flex flex-wrap items-center justify-between gap-3 border-t border-neutral/15 px-4 py-3 sm:px-5"
+  >
+    <div class="flex flex-wrap items-center gap-1.5">
+      {
+        post.people.length > 0 ? (
+          post.people.map((person) => {
+            const isSelected = activePersonSlug === person.slug;
+            return (
+              <a
+                href={`/blog?person=${encodeURIComponent(person.slug)}`}
+                title={`Met ${person.hangout_count} ${person.hangout_count === 1 ? "time" : "times"} — click to view all events with ${person.name}`}
+                class={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs font-medium transition ${
+                  isSelected
+                    ? "border-primary bg-primary/20 text-white"
+                    : "border-neutral/25 bg-black/50 text-neutral hover:border-primary/60 hover:text-white"
+                }`}
+              >
+                <span>{person.name}</span>
+                <span class="rounded-full bg-primary/20 px-1.5 py-0.2 text-[11px] font-semibold text-blue-300">
+                  {person.hangout_count}×
+                </span>
+              </a>
+            );
+          })
+        ) : (
+          <span class="text-xs text-neutral/70">Event archive</span>
+        )
+      }
+    </div>
+
+    <a
+      href={`/blog/${post.slug}`}
+      class="text-xs font-semibold text-blue-400 transition hover:text-blue-300"
+    >
+      Open full gallery {post.total_media_count > 0 ? `(${post.total_media_count})` : ""} &rarr;
+    </a>
+  </div>
+</article>
