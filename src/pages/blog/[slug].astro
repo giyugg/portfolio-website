@@ -28,7 +28,12 @@ function formatEventDate(dateStr: string): string {
 }
 ---
 
-<Layout title={post.title} description={post.caption || `Event gallery for ${post.title}`} wide>
+<Layout
+  title={post.title}
+  description={post.caption || `Event gallery for ${post.title}`}
+  ogImage={post.highlights[0]?.url}
+  wide
+>
   <article class="py-10 sm:py-14">
     <a
       href="/blog"

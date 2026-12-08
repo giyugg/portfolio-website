@@ -21,8 +21,8 @@ export const SITE_CONFIG: SiteConfig = {
     { text: "Github", href: "https://github.com/giyugg/" },
     { text: "Youtube", href: "https://www.youtube.com/@giyugg_vrnt" },
   ],
-  socialImage: "/zen-og.png",
-  canonicalURL: "https://astro-zen.vercel.app",
+  socialImage: "",
+  canonicalURL: "https://giyugg.org",
 };
 
 export const SITE_CONTENT: SiteContent = {

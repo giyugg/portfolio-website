@@ -9,6 +9,7 @@ import Analytics from "@vercel/analytics/astro";
 interface Props {
   title?: string;
   description?: string;
+  ogImage?: string;
   wide?: boolean;
 }
 
@@ -28,7 +29,13 @@ const pageTitle = Astro.props.title ? `${Astro.props.title} | ${defaultTitle}` :
 const pageDescription = Astro.props.description ?? defaultDescription;
 const mainWidthClass = Astro.props.wide ? "max-w-5xl" : "max-w-3xl";
 
-const ogImgUrl = canonicalURL + socialImage;
+const pageUrl = new URL(Astro.url.pathname, canonicalURL).href;
+const rawOgImage = Astro.props.ogImage ?? socialImage;
+const ogImgUrl = rawOgImage
+  ? rawOgImage.startsWith("http://") || rawOgImage.startsWith("https://")
+    ? rawOgImage
+    : new URL(rawOgImage, canonicalURL).href
+  : "";
 ---
 
 <!doctype html>
@@ -47,14 +54,17 @@ const ogImgUrl = canonicalURL + socialImage;
 
     <meta property="og:title" content={pageTitle} />
     <meta property="og:description" content={pageDescription} />
-    <meta property="og:url" content={canonicalURL} />
-    <meta property="og:image" content={ogImgUrl} />
+    <meta property="og:url" content={pageUrl} />
+    {ogImgUrl && <meta property="og:image" content={ogImgUrl} />}
 
-    <meta property="twitter:card" content="summary_large_image" />
-    <meta property="twitter:url" content={canonicalURL} />
+    <meta
+      property="twitter:card"
+      content={ogImgUrl ? "summary_large_image" : "summary"}
+    />
+    <meta property="twitter:url" content={pageUrl} />
     <meta property="twitter:title" content={pageTitle} />
     <meta property="twitter:description" content={pageDescription} />
-    <meta property="twitter:image" content={ogImgUrl} />
+    {ogImgUrl && <meta property="twitter:image" content={ogImgUrl} />}
 
     <Analytics />
   </head>
