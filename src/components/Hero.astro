@@ -25,10 +25,16 @@ const { name, specialty, summary, email, image } = Astro.props;
       {summary}
     </p>
 
-    <a
-      class="inline-block rounded-full bg-primary px-8 py-5 text-sm leading-5 font-medium text-[#fff]"
-      href={`mailto:${email}`}>Get in Touch</a
-    >
+    <div class="flex flex-wrap items-center gap-4">
+      <a
+        class="inline-block rounded-full bg-primary px-8 py-5 text-sm leading-5 font-medium text-[#fff] transition-opacity hover:opacity-90"
+        href={`https://linkedin.com/in/kyleacunaxd/`}>Get in Touch</a
+      >
+      <a
+        class="inline-block rounded-full border border-neutral/40 px-8 py-5 text-sm leading-5 font-medium text-white transition-colors hover:border-white hover:bg-white/5"
+        href="/blog">See my blog</a
+      >
+    </div>
   </div>
 
   {
