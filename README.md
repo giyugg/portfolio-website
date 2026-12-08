@@ -1,35 +1,24 @@
-# AstroZen - Personal Portfolio Website
+# Hi, I'm Kyle Aringo Acuña 👋
 
-AstroZen is a minimalist, accessible and responsive portfolio template for your personal portfolio website. It is built with Astro and TailwindCSS.
+I'm a 2nd-year **BS Information Systems** student at **Bulacan State University**. I build web applications, explore cloud architecture, and help lead operations across campus tech and media organizations.
 
-![zen-og](https://github.com/user-attachments/assets/7a72aaae-6652-4cd0-becc-8e6a3c224993)
+## What I Do
 
-> [!NOTE]
-> The information contained in this template, including names, images, and content, is entirely fictitious and is intended solely to give the design a realistic appearance. Any coincidence with real-life people, events, or situations is purely coincidental. It is recommended that you replace this information with your own information.
+- **Associate Executive Secretary** at [AWS Student Builder Group - BulSU](https://www.awssbgbulsu.cloud/team) — supporting internal operations, event logistics, documentation, and media production.
+- **Procurement Officer & QA/Testing Officer** at [BulSU Microsoft Student Community](https://bulsumsc.org/) — handling documentation, procurement, and QA testing.
+- **Photojournalist** at **CURSOR Publication - Bulacan State University** — covering campus events and student-led initiatives through visual journalism.
+- **Class President** for **BSIS A.Y. 2025–2029** — coordinating section activities and building practical tools to streamline class workflows.
+- **Founder & CEO** of [oneVRNT](https://onevrnt.vercel.app/#talent) (known online as **GiyuGG**) — a community of content creators, gamers, and streamers.
 
-## 🔥 Features
+## Connect With Me
 
-- [x] Minimalist design. clean and simple
-- [x] Mobile-first responsive layout
-- [x] SEO-friendly and accessible
-- [x] Easy to customize with a single configuration file
+- **Email:** [acuna.kyle.bsis@gmail.com](mailto:acuna.kyle.bsis@gmail.com)
+- **GitHub:** [github.com/giyugg](https://github.com/giyugg/)
+- **LinkedIn:** [linkedin.com/in/kyleacunaxd](https://www.linkedin.com/in/kyleacunaxd/)
+- **X:** [x.com/GiyuGG_](https://x.com/GiyuGG_)
+- **Facebook:** [facebook.com/giyu.gg](https://www.facebook.com/giyu.gg/)
+- **YouTube:** [youtube.com/@giyugg_vrnt](https://www.youtube.com/@giyugg_vrnt)
 
-## ✅ Lighthouse Score
+---
 
-![performance](https://github.com/user-attachments/assets/4f95e2ca-03f9-4996-9e34-dcd179194c58)
-
-## 🚀 Getting Started
-
-Clone this repository to your local machine using Git.
-
-```scheme
-git clone https://github.com/immois/astro-zen.git
-cd astro-zen
-```
-
-| Command        | Action                                       |
-| :------------- | :------------------------------------------- |
-| `pnpm install` | Installs dependencies                        |
-| `pnpm dev`     | Starts local dev server at `localhost:4321`  |
-| `pnpm build`   | Build your production site to `./dist/`      |
-| `pnpm preview` | Preview your build locally, before deploying |
+*Credits to [Moisés Machuca](https://github.com/immois) for the original [AstroZen](https://github.com/immois/astro-zen) template.*
