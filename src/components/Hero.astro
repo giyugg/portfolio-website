@@ -1,27 +1,48 @@
 ---
+import { Image } from "astro:assets";
 import type { HeroProps } from "@types";
 type Props = HeroProps;
 
-const { name, specialty, summary, email } = Astro.props;
+const { name, specialty, summary, email, image } = Astro.props;
 ---
 
-<section class="py-24 md:py-32" id="#hero">
-  <h1
-    class="mb-1.5 font-serif text-7xl font-bold tracking-tightest text-white sm:text-8xl md:mb-0 md:text-9xl"
-  >
-    {name}
-  </h1>
-  <p
-    class="mb-9 font-serif text-4xl leading-11.5 font-bold tracking-tighter text-primary sm:text-5xl md:text-6xl"
-  >
-    {specialty}
-  </p>
-  <p class="mb-16 text-base font-normal text-neutral md:text-lg">
-    {summary}
-  </p>
+<section
+  class="flex flex-col items-center gap-12 py-24 md:flex-row md:items-center md:justify-between md:gap-8 md:py-32"
+  id="hero"
+>
+  <div class="flex-1">
+    <h1
+      class="mb-2 font-serif text-5xl font-bold tracking-tightest text-white sm:text-6xl md:text-7xl"
+    >
+      {name}
+    </h1>
+    <p
+      class="mb-6 font-serif text-2xl font-bold tracking-tighter text-primary sm:text-3xl md:text-4xl"
+    >
+      {specialty}
+    </p>
+    <p class="mb-10 text-base font-normal text-neutral md:text-lg">
+      {summary}
+    </p>
 
-  <a
-    class="inline-block rounded-full bg-primary px-8 py-5 text-sm leading-5 font-medium text-[#fff]"
-    href={`mailto:${email}`}>Get in Touch</a
-  >
+    <a
+      class="inline-block rounded-full bg-primary px-8 py-5 text-sm leading-5 font-medium text-[#fff]"
+      href={`mailto:${email}`}>Get in Touch</a
+    >
+  </div>
+
+  {
+    image && (
+      <div class="w-56 shrink-0 sm:w-64">
+        <Image
+          class="h-auto w-full object-contain [mask-image:linear-gradient(to_bottom,black_82%,transparent_100%)]"
+          src={image}
+          width="285"
+          height="508"
+          alt={name}
+          priority
+        />
+      </div>
+    )
+  }
 </section>

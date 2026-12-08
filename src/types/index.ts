@@ -10,7 +10,8 @@ export interface SiteConfig extends HeaderProps {
 
 export interface SiteContent {
   hero: HeroProps;
-  experience: ExperienceProps[];
+  leadershipExperience: ExperienceProps[];
+  workExperience: ExperienceProps[];
   projects: ProjectProps[];
   about: AboutProps;
 }
@@ -20,10 +21,12 @@ export interface HeroProps {
   specialty: string;
   summary: string;
   email: string;
+  image?: string;
 }
 
 export interface ExperienceProps {
   company: string;
+  companyUrl?: string;
   position: string;
   startDate: string;
   endDate: string;

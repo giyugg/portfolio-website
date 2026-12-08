@@ -11,7 +11,16 @@ import "../styles/global.css";
 
 <Layout>
   <Hero {...SITE_CONTENT.hero} />
-  <Experience experience={SITE_CONTENT.experience} />
+  <Experience
+    title="University Leadership Experience"
+    id="leadership"
+    experience={SITE_CONTENT.leadershipExperience}
+  />
+  <Experience
+    title="Work Experience"
+    id="work-experience"
+    experience={SITE_CONTENT.workExperience}
+  />
   <Projects projects={SITE_CONTENT.projects} />
   <About {...SITE_CONTENT.about} name={SITE_CONTENT.hero.name} />
 </Layout>
