@@ -11,6 +11,7 @@ import {
   Users,
 } from "lucide-react";
 import type { PersonWithCount, PostSummary } from "@lib/blog-queries";
+import R2QuotaCard from "@components/admin/R2QuotaCard";
 
 interface AdminDashboardProps {
   initialPosts: PostSummary[];
@@ -187,6 +188,9 @@ export default function AdminDashboard({
           )}
         </div>
       </div>
+
+      {/* R2 Quota Summary */}
+      <R2QuotaCard />
 
       {/* Tabs */}
       <div className="flex items-center gap-2">
