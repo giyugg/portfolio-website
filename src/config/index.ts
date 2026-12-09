@@ -156,6 +156,14 @@ export const SITE_CONTENT: SiteContent = {
         name: "Astro",
         icon: "https://astro.build/assets/press/astro-logo-light-gradient.png",
       },
+      {
+        name: "Google Antigravity",
+        icon: "https://antigravity.google/assets/image/brand/antigravity_product_lockup_full_color_reverse.png"
+      },
+      {
+        name: "Visual Studio Code",
+        icon: "https://code.visualstudio.com/assets/branding/code-stable.png"
+      },
     ],
   },
 };
