@@ -42,9 +42,9 @@ export const SITE_CONTENT: SiteContent = {
       startDate: "August 2026",
       endDate: "Present",
       summary: [
-        "Starting out as a Multimedia Artist at AWS Student Builder Group - BulSU, I stepped up into the role of Associate Executive Secretary, where I support the Executive Office in streamlining internal operations, event logistics, documentation, and media production. Transitioning from creative design to organizational leadership gave me a holistic view of how tech communities run behind the scenes while ensuring our initiatives stay sharp and well-coordinated.",
-        "Through the organization, Me and my friends on AWS SBG - BulSU actively participated in AWS events and conferences, gaining firsthand exposure to cloud computing, modern infrastructure, and emerging industry trends.",
-        "Beyond the technical sessions, attending these in-person AWS events became a great opportunity to build my professional network. Meeting fellow builders, speakers, and industry professionals face-to-face—and staying connected with them via LinkedIn—helped me expand my circle within the local tech community and learn directly from people already working in the field."
+        "Advanced from Multimedia Artist to Associate Executive Secretary, leading internal operations, event logistics, documentation, and media production for the Executive Office.",
+        "Actively participate in in-person AWS conferences, events, and technical workshops alongside fellow org builders to gain hands-on exposure to cloud computing and modern infrastructure.",
+        "Build and maintain professional connections with AWS speakers, builders, and industry practitioners at live events to expand the organization's local tech network."
       ],
     },
     {
@@ -64,8 +64,9 @@ export const SITE_CONTENT: SiteContent = {
       startDate: "August 2025",
       endDate: "Present",
       summary: [
-        "At CURSOR Publication, I produced visual journalism for campus events and student-led protests, capturing real-time social and political moments in fast-paced public environments. Beyond on-the-ground coverage, I managed the post-production workflow by selecting, editing, and curating high-impact photo sets for publication and official documentation.",
-        "Beyond publication assignments, covering a wide range of university events became a hands-on learning ground that significantly sharpened my photography skills. Being behind the lens across diverse campus activities taught me how to adapt quickly to shifting lighting, unpredictable crowds, and candid moments—turning every event into an opportunity to refine my composition, technical control, and visual storytelling."
+        "Capture fast-paced visual journalism covering university events, student assemblies, and real-time campus developments.",
+        "Handle end-to-end post-production—selecting, color-grading, and curating high-impact photo sets for official publication and documentation.",
+        "Adapt quickly to shifting lighting, crowded environments, and candid moments to deliver sharp visual storytelling under live deadlines."
       ],
     },
     {
