@@ -123,7 +123,7 @@ export const SITE_CONTENT: SiteContent = {
   ],
   about: {
     description:
-      "I'm an Information Systems student at Bulacan State University. I enjoy building useful tools, designing thoughtful interfaces, and learning through hands-on projects.",
+      "I'm an Information Systems student at Bulacan State University who loves building useful tools and designing thoughtful interfaces, learning best by making things. Outside of code, I'm a photographer and videographer, shooting as a photojournalist for CURSOR Publication and with other university organizations. I'm also an aviation enthusiast, especially when it comes to the Airbus A320 and Boeing 737, and when I'm off the clock, you'll find me gaming and creating content with my friends.",
     carouselBaseUrl: "https://media.giyugg.org",
     carouselPrefix: "about-me/",
     techStackTitle: "Languages, Frameworks & Platforms I Use",
