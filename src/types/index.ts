@@ -41,9 +41,17 @@ export interface ProjectProps {
   linkSource?: string;
 }
 
+export interface TechStackItem {
+  name: string;
+  description: string;
+  icon: string;
+}
+
 export interface AboutProps {
   description: string;
   image: string;
+  techStackTitle?: string;
+  techStack?: TechStackItem[];
 }
 
 export interface HeaderProps {

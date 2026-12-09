@@ -123,8 +123,53 @@ export const SITE_CONTENT: SiteContent = {
   ],
   about: {
     description:
-      "I am a student in Bulacan State University and pursuing BS Information Systems. Currently a 2nd year student.",
+      "I'm an Information Systems student at Bulacan State University. I enjoy building useful tools, designing thoughtful interfaces, and learning through hands-on projects.",
     image: "/acuna-kyle-longform.png",
+    techStackTitle: "Languages, Frameworks & Platforms I Use",
+    techStack: [
+      {
+        name: "TypeScript",
+        icon: "https://cdn-icons-png.flaticon.com/512/5968/5968381.png",
+        description:
+          "Type-safe JavaScript for building reliable web apps and developer tooling.",
+      },
+      {
+        name: "Java",
+        icon: "https://cdn-icons-png.flaticon.com/512/5968/5968282.png",
+        description:
+          "Object-oriented programming, data structures, and coursework projects.",
+      },
+      {
+        name: "React",
+        icon: "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a7/React-icon.svg/3840px-React-icon.svg.png?utm_source=commons.wikimedia.org&utm_campaign=index&utm_content=thumbnail",
+        description:
+          "Component-driven UI library for interactive and stateful interfaces.",
+      },
+      {
+        name: "Vercel",
+        icon: "https://raw.githubusercontent.com/lobehub/lobe-icons/refs/heads/master/packages/static-avatar/avatars/vercel.webp",
+        description:
+          "Fast deployments, preview environments, and hosting for web projects.",
+      },
+      {
+        name: "Supabase",
+        icon: "https://supabase.com/brand-assets/supabase-icon-green-transparent.png",
+        description:
+          "Postgres database, authentication, and backend APIs for full-stack apps.",
+      },
+      {
+        name: "Turso",
+        icon: "https://turso.tech/logokit/turso-logomark-dark.svg",
+        description:
+          "Low-latency SQLite/libSQL database powering lightweight edge data.",
+      },
+      {
+        name: "Astro",
+        icon: "https://astro.build/assets/press/astro-icon-light-gradient.png",
+        description:
+          "Content-focused web framework for fast, clean sites like this portfolio.",
+      },
+    ],
   },
 };
 
