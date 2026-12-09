@@ -43,8 +43,9 @@ export interface ProjectProps {
 
 export interface TechStackItem {
   name: string;
-  description: string;
+  description?: string;
   icon: string;
+  imgClass?: string;
 }
 
 export interface AboutProps {

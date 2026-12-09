@@ -1,0 +1,112 @@
+---
+import type { TechStackItem } from "@types";
+
+interface Props {
+  title?: string;
+  items: TechStackItem[];
+}
+
+const {
+  title = "Languages, Frameworks & Platforms I Use",
+  items = [],
+} = Astro.props;
+---
+
+{
+  items.length > 0 && (
+    <div class="mt-16" aria-label={title}>
+      <div class="mb-8 flex items-center justify-center gap-4">
+        <div
+          class="h-px flex-1 bg-gradient-to-r from-transparent to-neutral/30"
+          aria-hidden="true"
+        />
+        <h3 class="shrink-0 text-center text-sm font-medium tracking-wide text-neutral sm:text-base">
+          {title}
+        </h3>
+        <div
+          class="h-px flex-1 bg-gradient-to-l from-transparent to-neutral/30"
+          aria-hidden="true"
+        />
+      </div>
+
+      <div class="tech-marquee-wrapper relative overflow-hidden py-4">
+        <div class="tech-marquee-track flex w-max items-center">
+          {[0, 1].map((copyIndex) => (
+            <div
+              class="flex shrink-0 items-center gap-12 pr-12 sm:gap-16 sm:pr-16"
+              aria-hidden={copyIndex === 1 ? "true" : undefined}
+            >
+              {items.map((item) => (
+                <div
+                  class="flex h-12 shrink-0 items-center justify-center overflow-hidden px-1"
+                  title={item.name}
+                >
+                  <img
+                    src={item.icon}
+                    alt={`${item.name} logo`}
+                    class={`object-contain opacity-90 transition-transform duration-200 hover:scale-105 hover:opacity-100 ${
+                      item.imgClass ?? "h-9 w-auto max-w-[160px] sm:h-10"
+                    }`}
+                    loading="lazy"
+                    decoding="async"
+                  />
+                </div>
+              ))}
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>
+  )
+}
+
+<style>
+  .tech-marquee-wrapper {
+    mask-image: linear-gradient(
+      to right,
+      transparent,
+      black 10%,
+      black 90%,
+      transparent
+    );
+    -webkit-mask-image: linear-gradient(
+      to right,
+      transparent,
+      black 10%,
+      black 90%,
+      transparent
+    );
+  }
+
+  .tech-marquee-track {
+    animation: tech-marquee 24s linear infinite;
+    will-change: transform;
+  }
+
+  .tech-marquee-wrapper:hover .tech-marquee-track,
+  .tech-marquee-wrapper:focus-within .tech-marquee-track {
+    animation-play-state: paused;
+  }
+
+  @keyframes tech-marquee {
+    0% {
+      transform: translateX(0);
+    }
+    100% {
+      transform: translateX(-50%);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .tech-marquee-track {
+      animation: none;
+      flex-wrap: wrap;
+      justify-content: center;
+      width: 100%;
+    }
+
+    .tech-marquee-track > div:nth-child(2) {
+      display: none;
+    }
+  }
+</style>

@@ -94,17 +94,17 @@ export const SITE_CONTENT: SiteContent = {
         "We hosted a tournament on osu! and in the future, we might host tournaments and also sponsor events for other gaming communities and events.",
       ],
     },
-    // Reserved for additional work experience:
-    // {
-    //   company: "Company Name",
-    //   companyUrl: "https://example.com",
-    //   position: "Your Role",
-    //   startDate: "Month YYYY",
-    //   endDate: "Present",
-    //   summary: [
-    //     "Key responsibility or achievement.",
-    //   ],
-    // },
+    {
+      company: "MY Palausport / Hawkeye Marine Inc.",
+      companyUrl: "https://palausport.com/home/",
+      position: "Marketing Associate",
+      startDate: "March 2024",
+      endDate: "Present",
+      summary: [
+        "Delivering marketing media content using video editing, highlighting what the yacht offers in Tubbataha and other Philippine destinations.",
+        "Palausport offers yacht charters and tours in the Philippines, and I help with marketing their services through social media and other platforms.",
+      ],
+    },
   ],
   projects: [
     {
@@ -130,45 +130,31 @@ export const SITE_CONTENT: SiteContent = {
     techStack: [
       {
         name: "TypeScript",
-        icon: "https://cdn-icons-png.flaticon.com/512/5968/5968381.png",
-        description:
-          "Type-safe JavaScript for building reliable web apps and developer tooling.",
+        icon: "https://blog.marksauerutley.com/static/d0050d0772fd9db5ec35f7b69a66b609/6af66/tslogo.png",
       },
       {
         name: "Java",
-        icon: "https://cdn-icons-png.flaticon.com/512/5968/5968282.png",
-        description:
-          "Object-oriented programming, data structures, and coursework projects.",
+        icon: "https://images.icon-icons.com/2699/PNG/512/java_logo_icon_168609.png",
       },
       {
         name: "React",
-        icon: "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a7/React-icon.svg/3840px-React-icon.svg.png?utm_source=commons.wikimedia.org&utm_campaign=index&utm_content=thumbnail",
-        description:
-          "Component-driven UI library for interactive and stateful interfaces.",
+        icon: "https://logos-world.net/wp-content/uploads/2023/08/React-Symbol.png",
       },
       {
         name: "Vercel",
-        icon: "https://raw.githubusercontent.com/lobehub/lobe-icons/refs/heads/master/packages/static-avatar/avatars/vercel.webp",
-        description:
-          "Fast deployments, preview environments, and hosting for web projects.",
+        icon: "https://cdn.prod.website-files.com/68548577ecf813fec457d349/6a84b302e8dc9a6c4f8e1201_Vercel.webp",
       },
       {
         name: "Supabase",
-        icon: "https://supabase.com/brand-assets/supabase-icon-green-transparent.png",
-        description:
-          "Postgres database, authentication, and backend APIs for full-stack apps.",
+        icon: "https://supabase.com/brand-assets/supabase-logo-green-white-transparent.svg",
       },
       {
         name: "Turso",
-        icon: "https://turso.tech/logokit/turso-logomark-dark.svg",
-        description:
-          "Low-latency SQLite/libSQL database powering lightweight edge data.",
+        icon: "https://turso.tech/_next/static/media/turso-logo-white.74dcdea3.svg",
       },
       {
         name: "Astro",
-        icon: "https://astro.build/assets/press/astro-icon-light-gradient.png",
-        description:
-          "Content-focused web framework for fast, clean sites like this portfolio.",
+        icon: "https://astro.build/assets/press/astro-logo-light-gradient.png",
       },
     ],
   },

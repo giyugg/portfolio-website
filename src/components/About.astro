@@ -1,6 +1,7 @@
 ---
 import Section from "./Section.astro";
 import AboutCarousel from "./AboutCarousel.astro";
+import TechStackCarousel from "./TechStackCarousel.astro";
 import type { AboutProps } from "@types";
 
 type Props = AboutProps;
@@ -24,36 +25,5 @@ const {
     autoPlayMs={2000}
   />
 
-  {
-    techStack.length > 0 && (
-      <div class="mt-16">
-        <h3 class="mb-6 font-serif text-2xl font-bold tracking-tight text-white md:text-3xl">
-          {techStackTitle}
-        </h3>
-        <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
-          {techStack.map((item) => (
-            <div class="flex items-start gap-4 rounded-2xl border border-neutral/20 bg-[#1c232d]/85 p-5 transition-colors hover:border-primary/50">
-              <div class="flex h-11 w-11 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-neutral/15 bg-black/60 p-1.5">
-                <img
-                  src={item.icon}
-                  alt={`${item.name} logo`}
-                  class="h-full w-full rounded object-contain"
-                  loading="lazy"
-                  decoding="async"
-                />
-              </div>
-              <div class="min-w-0">
-                <h4 class="font-serif text-lg font-semibold text-white">
-                  {item.name}
-                </h4>
-                <p class="mt-1 text-sm leading-relaxed text-neutral">
-                  {item.description}
-                </p>
-              </div>
-            </div>
-          ))}
-        </div>
-      </div>
-    )
-  }
+  <TechStackCarousel title={techStackTitle} items={techStack} />
 </Section>
