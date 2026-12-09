@@ -124,7 +124,8 @@ export const SITE_CONTENT: SiteContent = {
   about: {
     description:
       "I'm an Information Systems student at Bulacan State University. I enjoy building useful tools, designing thoughtful interfaces, and learning through hands-on projects.",
-    image: "/acuna-kyle-longform.png",
+    carouselBaseUrl: "https://media.giyugg.org",
+    carouselPrefix: "about-me/",
     techStackTitle: "Languages, Frameworks & Platforms I Use",
     techStack: [
       {

@@ -49,7 +49,10 @@ export interface TechStackItem {
 
 export interface AboutProps {
   description: string;
-  image: string;
+  image?: string;
+  carouselBaseUrl?: string;
+  carouselPrefix?: string;
+  carouselImages?: string[];
   techStackTitle?: string;
   techStack?: TechStackItem[];
 }

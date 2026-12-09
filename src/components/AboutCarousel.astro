@@ -1,0 +1,253 @@
+---
+interface Props {
+  initialImages?: string[];
+  apiUrl?: string;
+  autoPlayMs?: number;
+}
+
+const {
+  initialImages = [],
+  apiUrl = "/api/about-me",
+  autoPlayMs = 2000,
+} = Astro.props;
+---
+
+<div
+  class="mt-14"
+  data-about-carousel
+  data-initial-images={JSON.stringify(initialImages)}
+  data-api-url={apiUrl}
+  data-autoplay-ms={String(autoPlayMs)}
+>
+  <div
+    class="group relative aspect-[4/3] w-full overflow-hidden rounded-2xl border border-neutral/20 bg-[#1c232d]/85 select-none"
+    tabindex="0"
+    role="region"
+    aria-roledescription="carousel"
+    aria-label="About me photo gallery"
+  >
+    <div data-carousel-slides class="relative h-full w-full">
+      {
+        initialImages.map((src, index) => (
+          <img
+            src={src}
+            alt="Personal moment"
+            loading={index < 3 ? "eager" : "lazy"}
+            decoding="async"
+            data-carousel-slide
+            class={`absolute inset-0 h-full w-full object-cover transition-opacity duration-500 ease-in-out ${
+              index === 0
+                ? "z-10 opacity-100"
+                : "pointer-events-none z-0 opacity-0"
+            }`}
+          />
+        ))
+      }
+    </div>
+
+    <button
+      type="button"
+      data-carousel-prev
+      aria-label="Previous photo"
+      class="absolute top-1/2 left-3 z-20 flex h-10 w-10 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full border border-white/15 bg-black/55 text-white backdrop-blur-sm transition hover:border-white/35 hover:bg-black/75 sm:opacity-0 sm:group-hover:opacity-100 sm:focus:opacity-100"
+    >
+      <svg
+        xmlns="http://www.w3.org/2000/svg"
+        width="20"
+        height="20"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        aria-hidden="true"
+      >
+        <path d="m15 18-6-6 6-6"></path>
+      </svg>
+    </button>
+
+    <button
+      type="button"
+      data-carousel-next
+      aria-label="Next photo"
+      class="absolute top-1/2 right-3 z-20 flex h-10 w-10 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full border border-white/15 bg-black/55 text-white backdrop-blur-sm transition hover:border-white/35 hover:bg-black/75 sm:opacity-0 sm:group-hover:opacity-100 sm:focus:opacity-100"
+    >
+      <svg
+        xmlns="http://www.w3.org/2000/svg"
+        width="20"
+        height="20"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        aria-hidden="true"
+      >
+        <path d="m9 18 6-6-6-6"></path>
+      </svg>
+    </button>
+  </div>
+</div>
+
+<script>
+  function shuffle<T>(items: T[]): T[] {
+    const arr = [...items];
+    for (let i = arr.length - 1; i > 0; i -= 1) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [arr[i], arr[j]] = [arr[j], arr[i]];
+    }
+    return arr;
+  }
+
+  function initCarousel(root: HTMLElement) {
+    if (root.dataset.initialized === "true") return;
+    root.dataset.initialized = "true";
+
+    const slidesContainer = root.querySelector<HTMLElement>("[data-carousel-slides]");
+    const prevBtn = root.querySelector<HTMLButtonElement>("[data-carousel-prev]");
+    const nextBtn = root.querySelector<HTMLButtonElement>("[data-carousel-next]");
+    const region = root.querySelector<HTMLElement>('[role="region"]');
+
+    if (!slidesContainer || !region) return;
+
+    const apiUrl = root.dataset.apiUrl || "/api/about-me";
+    const autoPlayMs = Number(root.dataset.autoplayMs || "2000") || 2000;
+
+    let images: string[] = [];
+    try {
+      const parsed = JSON.parse(root.dataset.initialImages || "[]");
+      if (Array.isArray(parsed)) {
+        images = shuffle(parsed.filter((item): item is string => typeof item === "string"));
+      }
+    } catch {
+      images = [];
+    }
+
+    let currentIndex = 0;
+    let timerId: number | null = null;
+    let slideEls: HTMLImageElement[] = [];
+
+    const clearTimer = () => {
+      if (timerId !== null) {
+        window.clearTimeout(timerId);
+        timerId = null;
+      }
+    };
+
+    const updateControls = () => {
+      const showControls = images.length > 1;
+      if (prevBtn) prevBtn.style.display = showControls ? "" : "none";
+      if (nextBtn) nextBtn.style.display = showControls ? "" : "none";
+      root.style.display = images.length > 0 ? "" : "none";
+    };
+
+    const scheduleNext = () => {
+      clearTimer();
+      if (images.length <= 1 || autoPlayMs <= 0) return;
+      timerId = window.setTimeout(() => {
+        showSlide(currentIndex + 1);
+      }, autoPlayMs);
+    };
+
+    const showSlide = (nextIndex: number) => {
+      if (slideEls.length === 0) return;
+      currentIndex = ((nextIndex % slideEls.length) + slideEls.length) % slideEls.length;
+
+      slideEls.forEach((img, idx) => {
+        if (idx === currentIndex) {
+          img.classList.remove("opacity-0", "z-0", "pointer-events-none");
+          img.classList.add("opacity-100", "z-10");
+        } else {
+          img.classList.remove("opacity-100", "z-10");
+          img.classList.add("opacity-0", "z-0", "pointer-events-none");
+        }
+      });
+
+      scheduleNext();
+    };
+
+    const renderSlides = () => {
+      slidesContainer.innerHTML = "";
+      slideEls = images.map((src, idx) => {
+        const img = document.createElement("img");
+        img.src = src;
+        img.alt = "Personal moment";
+        img.loading = "eager";
+        img.decoding = "async";
+        img.className =
+          "absolute inset-0 h-full w-full object-cover transition-opacity duration-500 ease-in-out " +
+          (idx === 0 ? "z-10 opacity-100" : "pointer-events-none z-0 opacity-0");
+
+        img.addEventListener("error", () => {
+          const removeIdx = images.indexOf(src);
+          if (removeIdx === -1) return;
+          images.splice(removeIdx, 1);
+          renderSlides();
+        });
+
+        slidesContainer.appendChild(img);
+        return img;
+      });
+
+      currentIndex = 0;
+      updateControls();
+      scheduleNext();
+    };
+
+    renderSlides();
+
+    prevBtn?.addEventListener("click", (e) => {
+      e.stopPropagation();
+      showSlide(currentIndex - 1);
+    });
+
+    nextBtn?.addEventListener("click", (e) => {
+      e.stopPropagation();
+      showSlide(currentIndex + 1);
+    });
+
+    region.addEventListener("keydown", (e) => {
+      if (e.key === "ArrowLeft") showSlide(currentIndex - 1);
+      if (e.key === "ArrowRight") showSlide(currentIndex + 1);
+    });
+
+    let touchStartX: number | null = null;
+    region.addEventListener("touchstart", (e) => {
+      touchStartX = e.touches[0]?.clientX ?? null;
+    });
+    region.addEventListener("touchend", (e) => {
+      if (touchStartX === null) return;
+      const endX = e.changedTouches[0]?.clientX ?? touchStartX;
+      const diff = touchStartX - endX;
+      if (Math.abs(diff) > 40) {
+        if (diff > 0) showSlide(currentIndex + 1);
+        else showSlide(currentIndex - 1);
+      }
+      touchStartX = null;
+    });
+
+    // Sync with live R2 endpoint in case bucket contents changed since build
+    if (apiUrl) {
+      fetch(apiUrl)
+        .then((res) => (res.ok ? res.json() : null))
+        .then((data: { images?: string[] } | null) => {
+          if (!data?.images?.length) return;
+          const prevSet = new Set(images);
+          const sameSet =
+            images.length === data.images.length &&
+            data.images.every((url) => prevSet.has(url));
+          if (!sameSet) {
+            images = shuffle(data.images);
+            renderSlides();
+          }
+        })
+        .catch(() => {});
+    }
+  }
+
+  document
+    .querySelectorAll<HTMLElement>("[data-about-carousel]")
+    .forEach(initCarousel);
+</script>

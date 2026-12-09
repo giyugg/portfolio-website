@@ -1,4 +1,9 @@
-import { DeleteObjectsCommand, PutObjectCommand, S3Client } from "@aws-sdk/client-s3";
+import {
+  DeleteObjectsCommand,
+  ListObjectsV2Command,
+  PutObjectCommand,
+  S3Client,
+} from "@aws-sdk/client-s3";
 import { getSignedUrl } from "@aws-sdk/s3-request-presigner";
 
 let r2ClientInstance: S3Client | null = null;
@@ -97,4 +102,53 @@ export async function deleteR2Objects(keys: string[]): Promise<void> {
       }),
     );
   }
+}
+
+const WEB_IMAGE_EXT_RE = /\.(jpe?g|png|webp|avif|gif)$/i;
+
+export async function listR2Images(
+  prefix: string,
+  baseUrl?: string,
+): Promise<string[]> {
+  if (!isR2Configured()) return [];
+
+  const client = getR2Client();
+  const bucket = getR2BucketName();
+  const normalizedPrefix = prefix.replace(/^\/+/, "");
+  const normalizedBaseUrl = baseUrl?.replace(/\/+$/, "");
+  const urls: string[] = [];
+
+  let continuationToken: string | undefined;
+
+  do {
+    const response = await client.send(
+      new ListObjectsV2Command({
+        Bucket: bucket,
+        Prefix: normalizedPrefix,
+        ContinuationToken: continuationToken,
+      }),
+    );
+
+    for (const item of response.Contents ?? []) {
+      const key = item.Key;
+      if (!key || key.endsWith("/")) continue;
+      if (!WEB_IMAGE_EXT_RE.test(key)) continue;
+
+      const encodedKey = key
+        .split("/")
+        .map((segment) => encodeURIComponent(segment))
+        .join("/");
+      urls.push(
+        normalizedBaseUrl
+          ? `${normalizedBaseUrl}/${encodedKey}`
+          : getPublicMediaUrl(encodedKey),
+      );
+    }
+
+    continuationToken = response.IsTruncated
+      ? response.NextContinuationToken
+      : undefined;
+  } while (continuationToken);
+
+  return urls;
 }
