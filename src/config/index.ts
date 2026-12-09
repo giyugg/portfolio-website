@@ -55,7 +55,7 @@ export const SITE_CONTENT: SiteContent = {
       endDate: "Present",
       summary: [
         "Helps with Executive Board on passing documents and representing as a Procurement Officer in the community.",
-        "Also serving on Wesbite Development Team as QA and Testing Officer, where I help with testing the website and providing feedback to the development team.",
+        "Also serving on Website Development Team as QA and Testing Officer, where I help with testing the website and providing feedback to the development team.",
       ],
     },
     {
