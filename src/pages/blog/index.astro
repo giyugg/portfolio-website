@@ -1,29 +1,33 @@
 ---
-import { getCollection } from "astro:content";
 import Layout from "@layouts/Layout.astro";
+import { getPublishedPosts } from "@lib/blog-queries";
 import { getReadingTime } from "@lib/reading-time";
 
 export const prerender = false;
 
 const activeTag = Astro.url.searchParams.get("tag")?.trim().toLowerCase() || "";
 
-const allPosts = (await getCollection("blog", ({ data }) => !data.draft)).sort(
-  (a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf(),
-);
+let dbError: string | null = null;
+let allPosts: Awaited<ReturnType<typeof getPublishedPosts>> = [];
+
+try {
+  allPosts = await getPublishedPosts();
+} catch (err) {
+  console.error("[/blog] Failed to load blog feed:", err);
+  dbError =
+    "The blog database is not connected yet. Configure TURSO_DATABASE_URL in your environment variables.";
+}
 
 const tagCounts = new Map<string, number>();
 for (const post of allPosts) {
-  for (const tag of post.data.tags) {
-    const key = tag.toLowerCase();
-    tagCounts.set(key, (tagCounts.get(key) ?? 0) + 1);
+  for (const tag of post.tags) {
+    tagCounts.set(tag, (tagCounts.get(tag) ?? 0) + 1);
   }
 }
 const allTags = [...tagCounts.entries()].sort((a, b) => b[1] - a[1]);
 
 const visiblePosts = activeTag
-  ? allPosts.filter((post) =>
-      post.data.tags.some((t) => t.toLowerCase() === activeTag),
-    )
+  ? allPosts.filter((post) => post.tags.includes(activeTag))
   : allPosts;
 
 const dateFormatter = new Intl.DateTimeFormat("en-US", {
@@ -46,6 +50,14 @@ const dateFormatter = new Intl.DateTimeFormat("en-US", {
         Thoughts, experiments, and yapping about tech, cloud, and building things.
       </p>
     </div>
+
+    {
+      dbError && (
+        <div class="mb-8 rounded-xl border border-amber-500/30 bg-amber-950/30 p-4 text-sm text-amber-200">
+          {dbError}
+        </div>
+      )
+    }
 
     {
       allTags.length > 0 && (
@@ -80,7 +92,7 @@ const dateFormatter = new Intl.DateTimeFormat("en-US", {
     }
 
     {
-      visiblePosts.length === 0 ? (
+      !dbError && visiblePosts.length === 0 ? (
         <div class="rounded-2xl border border-neutral/20 bg-slate-900/40 p-8 text-center">
           <p class="text-sm text-neutral">
             {activeTag
@@ -98,40 +110,45 @@ const dateFormatter = new Intl.DateTimeFormat("en-US", {
         </div>
       ) : (
         <div class="flex flex-col gap-5">
-          {visiblePosts.map((post) => (
-            <article class="group rounded-2xl border border-neutral/20 bg-slate-900/40 p-6 transition hover:border-primary/50">
-              <div class="mb-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-neutral">
-                <time datetime={post.data.pubDate.toISOString()}>
-                  {dateFormatter.format(post.data.pubDate)}
-                </time>
-                <span aria-hidden="true">&middot;</span>
-                <span>{getReadingTime(post.body)}</span>
-              </div>
-
-              <h2 class="font-serif text-xl font-bold tracking-tight text-white transition group-hover:text-primary sm:text-2xl">
-                <a href={`/blog/${post.id}`} class="block">
-                  {post.data.title}
-                </a>
-              </h2>
-
-              <p class="mt-2 text-sm leading-relaxed text-neutral">
-                {post.data.description}
-              </p>
-
-              {post.data.tags.length > 0 && (
-                <div class="mt-4 flex flex-wrap gap-2">
-                  {post.data.tags.map((tag) => (
-                    <a
-                      href={`/blog?tag=${encodeURIComponent(tag.toLowerCase())}`}
-                      class="rounded-full border border-neutral/20 bg-black/50 px-2.5 py-0.5 text-xs text-neutral transition hover:border-primary/60 hover:text-white"
-                    >
-                      #{tag.toLowerCase()}
-                    </a>
-                  ))}
+          {visiblePosts.map((post) => {
+            const displayDate = new Date(post.published_at ?? post.created_at);
+            return (
+              <article class="group rounded-2xl border border-neutral/20 bg-slate-900/40 p-6 transition hover:border-primary/50">
+                <div class="mb-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-neutral">
+                  <time datetime={displayDate.toISOString()}>
+                    {dateFormatter.format(displayDate)}
+                  </time>
+                  <span aria-hidden="true">&middot;</span>
+                  <span>{getReadingTime(post.body_md)}</span>
                 </div>
-              )}
-            </article>
-          ))}
+
+                <h2 class="font-serif text-xl font-bold tracking-tight text-white transition group-hover:text-primary sm:text-2xl">
+                  <a href={`/blog/${post.slug}`} class="block">
+                    {post.title}
+                  </a>
+                </h2>
+
+                {post.description && (
+                  <p class="mt-2 text-sm leading-relaxed text-neutral">
+                    {post.description}
+                  </p>
+                )}
+
+                {post.tags.length > 0 && (
+                  <div class="mt-4 flex flex-wrap gap-2">
+                    {post.tags.map((tag) => (
+                      <a
+                        href={`/blog?tag=${encodeURIComponent(tag)}`}
+                        class="rounded-full border border-neutral/20 bg-black/50 px-2.5 py-0.5 text-xs text-neutral transition hover:border-primary/60 hover:text-white"
+                      >
+                        #{tag}
+                      </a>
+                    ))}
+                  </div>
+                )}
+              </article>
+            );
+          })}
         </div>
       )
     }

@@ -1,0 +1,37 @@
+---
+import Layout from "@layouts/Layout.astro";
+import AdminDashboard from "@components/admin/AdminDashboard";
+import { getAllPostsAdmin } from "@lib/blog-queries";
+
+export const prerender = false;
+
+const admin = Astro.locals.admin;
+let posts: Awaited<ReturnType<typeof getAllPostsAdmin>> = [];
+let dbError: string | null = null;
+
+try {
+  posts = await getAllPostsAdmin();
+} catch (err) {
+  console.error("[/admin] Failed to load posts:", err);
+  dbError =
+    "Database is not connected. Set TURSO_DATABASE_URL in your environment variables.";
+}
+---
+
+<Layout title="Admin Dashboard" wide>
+  <section class="py-10 sm:py-14">
+    {
+      dbError ? (
+        <div class="rounded-xl border border-amber-500/30 bg-amber-950/30 p-4 text-sm text-amber-200">
+          {dbError}
+        </div>
+      ) : (
+        <AdminDashboard
+          client:load
+          initialPosts={posts}
+          adminEmail={admin?.email ?? ""}
+        />
+      )
+    }
+  </section>
+</Layout>

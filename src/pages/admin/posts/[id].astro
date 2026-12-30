@@ -1,0 +1,20 @@
+---
+import Layout from "@layouts/Layout.astro";
+import PostEditor from "@components/admin/PostEditor";
+import { getPostByIdAdmin } from "@lib/blog-queries";
+
+export const prerender = false;
+
+const id = Astro.params.id;
+const post = id ? await getPostByIdAdmin(id) : null;
+
+if (!post) {
+  return Astro.redirect("/admin");
+}
+---
+
+<Layout title={`Edit: ${post.title} | Admin`} wide>
+  <section class="py-10 sm:py-14">
+    <PostEditor client:load initialPost={post} />
+  </section>
+</Layout>
