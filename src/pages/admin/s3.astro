@@ -1,0 +1,15 @@
+---
+import Layout from "@layouts/Layout.astro";
+import S3Explorer from "@components/admin/S3Explorer";
+import { getS3Summary } from "@lib/s3-archive";
+
+export const prerender = false;
+
+const summary = await getS3Summary();
+---
+
+<Layout title="S3 Glacier Archive | Admin" wide>
+  <section class="py-10 sm:py-14">
+    <S3Explorer client:load buckets={summary.buckets} />
+  </section>
+</Layout>

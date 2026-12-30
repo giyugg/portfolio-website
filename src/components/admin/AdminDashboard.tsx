@@ -9,6 +9,7 @@ import {
 } from "lucide-react";
 import type { BlogPost } from "@lib/blog-queries";
 import R2QuotaCard from "./R2QuotaCard";
+import S3ArchiveCard from "./S3ArchiveCard";
 
 interface AdminDashboardProps {
   initialPosts: BlogPost[];
@@ -56,7 +57,7 @@ export default function AdminDashboard({
       <div className="flex flex-wrap items-center justify-between gap-4 border-b border-neutral/20 pb-6">
         <div>
           <h1 className="font-serif text-3xl font-bold tracking-tight text-white">
-            Tech Blog Admin
+            Admin Dashboard
           </h1>
           <p className="mt-1 text-xs text-neutral">
             Signed in as <span className="text-white">{adminEmail}</span>
@@ -92,6 +93,7 @@ export default function AdminDashboard({
       </div>
 
       <R2QuotaCard />
+      <S3ArchiveCard />
 
       {error && (
         <div className="rounded-xl border border-red-500/30 bg-red-950/30 p-3 text-xs text-red-200">
