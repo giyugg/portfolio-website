@@ -1,0 +1,12 @@
+---
+import Layout from "@layouts/Layout.astro";
+import PostEditor from "@components/admin/PostEditor";
+
+export const prerender = false;
+---
+
+<Layout title="New Post | Admin" wide>
+  <section class="py-10 sm:py-14">
+    <PostEditor client:load />
+  </section>
+</Layout>
