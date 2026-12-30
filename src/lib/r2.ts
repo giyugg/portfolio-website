@@ -1,10 +1,4 @@
-import {
-  DeleteObjectsCommand,
-  ListObjectsV2Command,
-  PutObjectCommand,
-  S3Client,
-} from "@aws-sdk/client-s3";
-import { getSignedUrl } from "@aws-sdk/s3-request-presigner";
+import { ListObjectsV2Command, S3Client } from "@aws-sdk/client-s3";
 
 let r2ClientInstance: S3Client | null = null;
 
@@ -62,46 +56,6 @@ export function getPublicMediaUrl(key: string): string {
   const baseUrl = (getEnv("PUBLIC_R2_BASE_URL") || "").replace(/\/+$/, "");
   if (!baseUrl) return `/${key.replace(/^\/+/, "")}`;
   return `${baseUrl}/${key.replace(/^\/+/, "")}`;
-}
-
-export async function createPresignedUploadUrl(
-  key: string,
-  contentType: string,
-  expiresInSeconds = 900,
-): Promise<string> {
-  const client = getR2Client();
-  const bucket = getR2BucketName();
-
-  const command = new PutObjectCommand({
-    Bucket: bucket,
-    Key: key,
-    ContentType: contentType,
-    CacheControl: "public, max-age=31536000, immutable",
-  });
-
-  return getSignedUrl(client, command, { expiresIn: expiresInSeconds });
-}
-
-export async function deleteR2Objects(keys: string[]): Promise<void> {
-  const uniqueKeys = [...new Set(keys.filter(Boolean))];
-  if (uniqueKeys.length === 0 || !isR2Configured()) return;
-
-  const client = getR2Client();
-  const bucket = getR2BucketName();
-
-  // S3/R2 DeleteObjects supports up to 1000 keys per request
-  for (let i = 0; i < uniqueKeys.length; i += 1000) {
-    const chunk = uniqueKeys.slice(i, i + 1000);
-    await client.send(
-      new DeleteObjectsCommand({
-        Bucket: bucket,
-        Delete: {
-          Objects: chunk.map((Key) => ({ Key })),
-          Quiet: true,
-        },
-      }),
-    );
-  }
 }
 
 const WEB_IMAGE_EXT_RE = /\.(jpe?g|png|webp|avif|gif)$/i;

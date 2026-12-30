@@ -1,216 +1,137 @@
 ---
+import { getCollection } from "astro:content";
 import Layout from "@layouts/Layout.astro";
-import FeedPostCard from "@components/blog/FeedPostCard.astro";
-import { getPeopleLeaderboard, getPersonBySlug, getPublishedPosts } from "@lib/blog-queries";
+import { getReadingTime } from "@lib/reading-time";
 
 export const prerender = false;
 
-const personSlug = Astro.url.searchParams.get("person")?.trim() || undefined;
-const pageNum = Math.max(1, Number(Astro.url.searchParams.get("page") ?? "1") || 1);
-const pageSize = 15;
-const offset = (pageNum - 1) * pageSize;
+const activeTag = Astro.url.searchParams.get("tag")?.trim().toLowerCase() || "";
 
-let dbError: string | null = null;
-let people: Awaited<ReturnType<typeof getPeopleLeaderboard>> = [];
-let activePerson: Awaited<ReturnType<typeof getPersonBySlug>> = null;
-let posts: Awaited<ReturnType<typeof getPublishedPosts>> = [];
+const allPosts = (await getCollection("blog", ({ data }) => !data.draft)).sort(
+  (a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf(),
+);
 
-try {
-  [people, posts, activePerson] = await Promise.all([
-    getPeopleLeaderboard(true),
-    getPublishedPosts({ personSlug, limit: pageSize + 1, offset }),
-    personSlug ? getPersonBySlug(personSlug) : Promise.resolve(null),
-  ]);
-} catch (err) {
-  console.error("[/blog] Failed to load blog feed:", err);
-  dbError =
-    "The archive database is not connected yet. Configure TURSO_DATABASE_URL in your environment variables.";
+const tagCounts = new Map<string, number>();
+for (const post of allPosts) {
+  for (const tag of post.data.tags) {
+    const key = tag.toLowerCase();
+    tagCounts.set(key, (tagCounts.get(key) ?? 0) + 1);
+  }
 }
+const allTags = [...tagCounts.entries()].sort((a, b) => b[1] - a[1]);
 
-const hasNextPage = posts.length > pageSize;
-const visiblePosts = hasNextPage ? posts.slice(0, pageSize) : posts;
+const visiblePosts = activeTag
+  ? allPosts.filter((post) =>
+      post.data.tags.some((t) => t.toLowerCase() === activeTag),
+    )
+  : allPosts;
+
+const dateFormatter = new Intl.DateTimeFormat("en-US", {
+  year: "numeric",
+  month: "short",
+  day: "numeric",
+});
 ---
 
 <Layout
-  title={activePerson ? `Events with ${activePerson.name}` : "Blog & Event Archive"}
-  description="Personal photo & video archive of events, hangouts, and moments."
+  title={activeTag ? `Tech Blog — #${activeTag}` : "Tech Blog"}
+  description="Thoughts, experiments, and yapping about tech, cloud, and building things."
 >
   <section class="py-10 sm:py-14">
     <div class="mb-8">
       <h1 class="font-serif text-4xl font-bold tracking-tight text-white sm:text-5xl">
-        Blog &amp; Archive
+        Tech Blog
       </h1>
       <p class="mt-2 text-sm text-neutral sm:text-base">
-        Event galleries, photo dumps, and moments with the people I&apos;ve met along the way.
+        Thoughts, experiments, and yapping about tech, cloud, and building things.
       </p>
     </div>
 
     {
-      dbError && (
-        <div class="mb-8 rounded-xl border border-amber-500/30 bg-amber-950/30 p-4 text-sm text-amber-200">
-          {dbError}
-        </div>
-      )
-    }
-
-    <!-- People I've Met Leaderboard Bar -->
-    {
-      people.length > 0 && (
-        <div class="mb-8 rounded-2xl border border-neutral/20 bg-slate-900/40 p-4">
-          <div class="mb-3 flex items-center justify-between gap-2">
-            <h2 class="text-xs font-semibold tracking-wider text-neutral uppercase">
-              People I&apos;ve Met ({people.length})
-            </h2>
-            {personSlug && (
-              <a
-                href="/blog"
-                class="text-xs font-medium text-blue-400 transition hover:text-blue-300"
-              >
-                Show all events
-              </a>
-            )}
-          </div>
-
-          <div class="flex flex-wrap gap-2">
-            {people.slice(0, 14).map((person) => {
-              const isSelected = personSlug === person.slug;
-              return (
-                <a
-                  href={isSelected ? "/blog" : `/blog?person=${encodeURIComponent(person.slug)}`}
-                  title={
-                    person.note
-                      ? `${person.name} (${person.note}) — met ${person.hangout_count}×`
-                      : `Met ${person.hangout_count} ${person.hangout_count === 1 ? "time" : "times"}`
-                  }
-                  class={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-medium transition ${
-                    isSelected
-                      ? "border-primary bg-primary text-white"
-                      : "border-neutral/25 bg-black/60 text-white hover:border-primary/60"
-                  }`}
-                >
-                  <span>{person.name}</span>
-                  <span
-                    class={`rounded-full px-1.5 py-0.5 text-[11px] font-semibold ${
-                      isSelected
-                        ? "bg-white/20 text-white"
-                        : "bg-primary/20 text-blue-300"
-                    }`}
-                  >
-                    {person.hangout_count}×
-                  </span>
-                </a>
-              );
-            })}
-          </div>
-
-          {people.length > 14 && (
-            <details class="mt-3">
-              <summary class="cursor-pointer text-xs font-medium text-neutral hover:text-white">
-                Show all {people.length} people
-              </summary>
-              <div class="mt-3 flex flex-wrap gap-2">
-                {people.slice(14).map((person) => {
-                  const isSelected = personSlug === person.slug;
-                  return (
-                    <a
-                      href={isSelected ? "/blog" : `/blog?person=${encodeURIComponent(person.slug)}`}
-                      class={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-medium transition ${
-                        isSelected
-                          ? "border-primary bg-primary text-white"
-                          : "border-neutral/25 bg-black/60 text-white hover:border-primary/60"
-                      }`}
-                    >
-                      <span>{person.name}</span>
-                      <span class="rounded-full bg-primary/20 px-1.5 py-0.5 text-[11px] font-semibold text-blue-300">
-                        {person.hangout_count}×
-                      </span>
-                    </a>
-                  );
-                })}
-              </div>
-            </details>
-          )}
-        </div>
-      )
-    }
-
-    <!-- Active Person Filter Banner -->
-    {
-      activePerson && (
-        <div class="mb-6 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-primary/40 bg-primary/10 px-4 py-3">
-          <div>
-            <p class="text-sm font-semibold text-white">
-              Events with {activePerson.name}
-              <span class="ml-2 rounded-full bg-primary/25 px-2 py-0.5 text-xs text-blue-300">
-                Met {activePerson.hangout_count}{" "}
-                {activePerson.hangout_count === 1 ? "time" : "times"}
-              </span>
-            </p>
-            {(activePerson.handle || activePerson.note) && (
-              <p class="mt-0.5 text-xs text-neutral">
-                {[activePerson.handle, activePerson.note].filter(Boolean).join(" · ")}
-              </p>
-            )}
-          </div>
+      allTags.length > 0 && (
+        <div class="mb-8 flex flex-wrap items-center gap-2">
           <a
             href="/blog"
-            class="rounded-full border border-neutral/30 bg-black/60 px-3 py-1 text-xs font-medium text-white transition hover:border-white/50"
+            class={`rounded-full border px-3 py-1 text-xs font-medium transition ${
+              !activeTag
+                ? "border-primary bg-primary text-white"
+                : "border-neutral/25 bg-black/60 text-neutral hover:border-primary/60 hover:text-white"
+            }`}
           >
-            Clear filter
+            All ({allPosts.length})
           </a>
+          {allTags.map(([tag, count]) => {
+            const isSelected = activeTag === tag;
+            return (
+              <a
+                href={isSelected ? "/blog" : `/blog?tag=${encodeURIComponent(tag)}`}
+                class={`rounded-full border px-3 py-1 text-xs font-medium transition ${
+                  isSelected
+                    ? "border-primary bg-primary text-white"
+                    : "border-neutral/25 bg-black/60 text-neutral hover:border-primary/60 hover:text-white"
+                }`}
+              >
+                #{tag} ({count})
+              </a>
+            );
+          })}
         </div>
       )
     }
 
-    <!-- IG/FB-Style Feed -->
     {
-      visiblePosts.length === 0 && !dbError ? (
-        <div class="rounded-2xl border border-neutral/20 bg-slate-900/40 px-6 py-16 text-center">
-          <p class="font-serif text-xl font-semibold text-white">No posts yet</p>
-          <p class="mt-1 text-sm text-neutral">
-            {activePerson
-              ? `No published events tagged with ${activePerson.name} yet.`
-              : "Check back soon for event galleries and photo dumps."}
+      visiblePosts.length === 0 ? (
+        <div class="rounded-2xl border border-neutral/20 bg-slate-900/40 p-8 text-center">
+          <p class="text-sm text-neutral">
+            {activeTag
+              ? `No posts found with tag #${activeTag}.`
+              : "No posts published yet. Check back soon."}
           </p>
+          {activeTag && (
+            <a
+              href="/blog"
+              class="mt-4 inline-block text-xs font-medium text-primary hover:underline"
+            >
+              View all posts
+            </a>
+          )}
         </div>
       ) : (
-        <div class="space-y-6">
+        <div class="flex flex-col gap-5">
           {visiblePosts.map((post) => (
-            <FeedPostCard post={post} activePersonSlug={personSlug} />
+            <article class="group rounded-2xl border border-neutral/20 bg-slate-900/40 p-6 transition hover:border-primary/50">
+              <div class="mb-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-neutral">
+                <time datetime={post.data.pubDate.toISOString()}>
+                  {dateFormatter.format(post.data.pubDate)}
+                </time>
+                <span aria-hidden="true">&middot;</span>
+                <span>{getReadingTime(post.body)}</span>
+              </div>
+
+              <h2 class="font-serif text-xl font-bold tracking-tight text-white transition group-hover:text-primary sm:text-2xl">
+                <a href={`/blog/${post.id}`} class="block">
+                  {post.data.title}
+                </a>
+              </h2>
+
+              <p class="mt-2 text-sm leading-relaxed text-neutral">
+                {post.data.description}
+              </p>
+
+              {post.data.tags.length > 0 && (
+                <div class="mt-4 flex flex-wrap gap-2">
+                  {post.data.tags.map((tag) => (
+                    <a
+                      href={`/blog?tag=${encodeURIComponent(tag.toLowerCase())}`}
+                      class="rounded-full border border-neutral/20 bg-black/50 px-2.5 py-0.5 text-xs text-neutral transition hover:border-primary/60 hover:text-white"
+                    >
+                      #{tag.toLowerCase()}
+                    </a>
+                  ))}
+                </div>
+              )}
+            </article>
           ))}
-        </div>
-      )
-    }
-
-    <!-- Pagination -->
-    {
-      (pageNum > 1 || hasNextPage) && (
-        <div class="mt-10 flex items-center justify-between">
-          {pageNum > 1 ? (
-            <a
-              href={`/blog?${new URLSearchParams({
-                ...(personSlug ? { person: personSlug } : {}),
-                page: String(pageNum - 1),
-              }).toString()}`}
-              class="rounded-full border border-neutral/30 bg-slate-900/60 px-4 py-2 text-xs font-semibold text-white transition hover:border-primary"
-            >
-              &larr; Newer posts
-            </a>
-          ) : (
-            <span />
-          )}
-
-          {hasNextPage && (
-            <a
-              href={`/blog?${new URLSearchParams({
-                ...(personSlug ? { person: personSlug } : {}),
-                page: String(pageNum + 1),
-              }).toString()}`}
-              class="rounded-full border border-neutral/30 bg-slate-900/60 px-4 py-2 text-xs font-semibold text-white transition hover:border-primary"
-            >
-              Older posts &rarr;
-            </a>
-          )}
         </div>
       )
     }
