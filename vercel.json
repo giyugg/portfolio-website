@@ -2,7 +2,7 @@
   "crons": [
     {
       "path": "/api/admin/s3/refresh",
-      "schedule": "0 18 * * *"
+      "schedule": "0 18 * * 0"
     }
   ]
 }
